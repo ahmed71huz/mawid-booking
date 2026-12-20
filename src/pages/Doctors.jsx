@@ -3,14 +3,26 @@ import { Link } from "react-router-dom";
 
 function Doctors() {
   const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("")
   useEffect(() => {
-    async function loading() {
-      const res = await fetch("https://dummyjson.com/users?limit=8");
-      const data = await res.json();
-      setDoctors(data.users);
-    }
-    loading();
+    load();
   }, []);
+
+  async function load(){
+    try{
+        const res = await fetch("https://dummyjson.com/users?limit=8")
+        if(!res.ok) throw new Error("Server error");
+        const data = await res.json();
+        setDoctors(data.users);
+    }catch(err){
+        setError("Could not load doctors")
+    }finally {
+        setLoading(false);
+    }
+  }
+  if(loading)return <p>Loading ..</p>
+  if(error) return <p>{error}</p>
   return (
     <>
       <h1>Doctors</h1>
